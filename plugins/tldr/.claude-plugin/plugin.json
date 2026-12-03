@@ -1,0 +1,5 @@
+{
+  "name": "tldr",
+  "version": "0.1.0",
+  "description": "TL;DR skill: /tldr summarizes the whole session. It costs no tokens until you run it."
+}

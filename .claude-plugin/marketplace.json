@@ -12,6 +12,11 @@
       "name": "qq",
       "source": "./plugins/qq",
       "description": "Quick question skill: /qq gives the shortest correct answer."
+    },
+    {
+      "name": "tldr",
+      "source": "./plugins/tldr",
+      "description": "TL;DR skill: /tldr summarizes the whole session. It costs no tokens until you run it."
     }
   ]
 }
