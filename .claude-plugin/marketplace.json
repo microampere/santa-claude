@@ -7,6 +7,11 @@
       "name": "task-band",
       "source": "./plugins/task-band",
       "description": "A 3-column band above the prompt: progress, task status, and numbered y/n decisions."
+    },
+    {
+      "name": "qq",
+      "source": "./plugins/qq",
+      "description": "Quick question skill: /qq gives the shortest correct answer."
     }
   ]
 }

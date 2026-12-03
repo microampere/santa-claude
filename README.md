@@ -9,6 +9,7 @@ config, so a new machine can be set up from this one repo.
 |---|---|
 | `.claude-plugin/marketplace.json` | Makes this repo a plugin marketplace named `santa-claude` |
 | `plugins/task-band/` | A mod that draws a 3-column band above the prompt: progress %, task + status, and numbered y/n decisions you can answer with `1 y, 2 n` |
+| `plugins/qq/` | A skill: `/qq <question>` answers with the fewest words that are still correct |
 | `config/CLAUDE.md` | Global instructions (`~/.claude/CLAUDE.md`) |
 | `config/statusline.js` | Status line: model, effort, context % and tokens, 5h/7d limits |
 | `config/settings.json` | Global settings; also registers this marketplace and enables task-band |
