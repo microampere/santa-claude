@@ -12,7 +12,7 @@ config, so a new machine can be set up from this one repo.
 | `plugins/qq/` | A skill: `/qq <question>` answers with the fewest words that are still correct |
 | `plugins/tldr/` | A skill: `/tldr` writes a TL;DR of the whole session. It costs no tokens until you run it |
 | `config/CLAUDE.md` | Global instructions (`~/.claude/CLAUDE.md`) |
-| `config/statusline.js` | Status line: model, effort, context % and tokens, 5h/7d limits |
+| `config/statusline.ps1` | Status line: project, session, model, effort, ctx %, cost and duration, 5h/7d limits |
 | `config/settings.json` | Global settings; also registers this marketplace and enables task-band |
 | `setup.ps1` | Copies `config/` into `~/.claude` (backing up anything it replaces), installs task-band, sets git's global user, author and committer email to my GitHub noreply address, then checks each step |
 
@@ -80,7 +80,7 @@ What this repo deliberately does not manage:
 ## Keeping it in sync
 
 **Config.** This repo is the only source of truth for user-level config. `setup.ps1` copies
-files; it doesn't link them. After you edit `~/.claude/CLAUDE.md`, `statusline.js` or
+files; it doesn't link them. After you edit `~/.claude/CLAUDE.md`, `statusline.ps1` or
 `settings.json` on a machine, copy the file back into `config/` and commit it.
 
 **Plugins.** To pick up a new plugin version on a machine:

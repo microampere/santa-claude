@@ -27,7 +27,7 @@
   "model": "sonnet",
   "statusLine": {
     "type": "command",
-    "command": "node ~/.claude/statusline.js",
+    "command": "powershell.exe -ExecutionPolicy Bypass -NoProfile -File \"$HOME/.claude/statusline.ps1\"",
     "refreshInterval": 15
   },
   "extraKnownMarketplaces": {

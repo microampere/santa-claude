@@ -16,7 +16,7 @@ $src    = Join-Path $PSScriptRoot 'config'
 $dest   = Join-Path $HOME '.claude'
 $stamp  = Get-Date -Format 'yyyyMMdd-HHmmss'
 $backup = Join-Path $dest "backups\santa-claude-$stamp"
-$files  = 'CLAUDE.md', 'statusline.js', 'settings.json'
+$files  = 'CLAUDE.md', 'statusline.ps1', 'settings.json'
 
 New-Item -ItemType Directory -Force $dest | Out-Null
 

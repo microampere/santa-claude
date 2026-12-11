@@ -116,7 +116,7 @@ Periodically (or when instructed), review recent conversations and suggest pruni
 
 ## Status Line
 
-Script: `~/.claude/statusline.js` — configured globally in `~/.claude/settings.json`.
+Script: `~/.claude/statusline.ps1` — configured globally in `~/.claude/settings.json`.
 
 Segments (left to right, white `|` delimiters):
 
