@@ -155,6 +155,7 @@ export const register: Register = on => {
     await $.command.register({ name: 'pin', description: 'Pin topics from the last answer' })
     await $.command.register({ name: 'pin-start', description: 'Start working on a pinned item' })
     await $.command.register({ name: 'pin-done', description: 'Clear a pinned or current item' })
+    await $.command.register({ name: 'pins', description: 'Open or close the pin board' })
     await load($, await $.session.id())
     return next(e)
   })
@@ -242,6 +243,15 @@ export const register: Register = on => {
     return { text: `Pinning: ${topics}` }
   })
 
+  on('command.run', { command: 'pins' }, async $ => {
+    const { items, undo } = await read($, board)
+    if (!items.length && !undo) return { text: 'Nothing pinned.' }
+    const isShowing = (await $.ui.panes()).some(p => p.id === PANE && p.isPlaced)
+    if (isShowing) await $.ui.close({ id: PANE })
+    else await show($)
+    return { text: isShowing ? 'Pin board closed.' : 'Pin board opened.' }
+  })
+
   on('command.run', { command: 'pin-start' }, async ($, e) => {
     const { items } = await read($, board)
     const hits = matching(items, e.args)
@@ -264,24 +274,18 @@ export const register: Register = on => {
     return { text: `Cleared: ${hit.title}` }
   })
 
-  on('ui.render', { component: 'PromptHint' }, async ($, e, next) => {
+  // One row: the status line on the left, the pin count on the right. This site
+  // takes no Button, so /pins opens and closes the pane.
+  on('ui.render', { component: 'StatusLine' }, async ($, e, next) => {
     const count = (await read($, board)).items.length
     if (!count) return next(e)
-    const { Box, Button } = $.ui.resolve(e)
+    const { Box, Text } = $.ui.resolve(e)
     return (
-      <Box flexDirection="column">
-        <Box paddingX={2}>
-          <Button
-            key="toggle"
-            label={`📌 Pins (${count})`}
-            onPress={async () => {
-              const isShowing = (await $.ui.panes()).some(p => p.id === PANE && p.isPlaced)
-              if (isShowing) await $.ui.close({ id: PANE })
-              else await show($)
-            }}
-          />
+      <Box flexDirection="row" width="100%">
+        <Box width="80%">{await next(e)}</Box>
+        <Box width="20%" justifyContent="flex-end">
+          <Text>{`📌 Pins (${count})`}</Text>
         </Box>
-        {await next(e)}
       </Box>
     )
   })

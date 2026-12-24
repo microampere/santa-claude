@@ -28,11 +28,11 @@ const PANE = {
   },
 } as const
 
-const HINT = {
+const LINE = {
   plugin: 'pin-board',
-  component: 'PromptHint',
-  requestId: 'hint',
-  props: { isDraft: false, isWorking: false, hint: '? for shortcuts' },
+  component: 'StatusLine',
+  requestId: 'status',
+  props: { text: 'status', isManaged: false, isWorking: false, maxRows: 5, columns: 120 },
 } as const
 
 const B = {
@@ -163,17 +163,19 @@ test('chat moves only a named item', async ($, on) => {
   await ui.unmount()
 })
 
-test('the button shows only when there are items', async ($, on) => {
+test('the pin count shows only when there are items, and /pins answers', async ($, on) => {
   await start($, on)
-  let ui = await $.ui.mount({ ...HINT, surface: 'terminal' })
-  expect(await ui.find({ key: 'toggle' })).toBeUndefined()
+  const run = async () => (await $.command.run({ command: 'pins', args: '' } as never)).text
+  let ui = await $.ui.mount({ ...LINE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: '📌 Pins (1)' })).toBeUndefined()
   await ui.unmount()
+  expect(await run()).toBe('Nothing pinned.')
 
   await $.tool.run({ tool: PIN, items: [B] } as never)
-  ui = await $.ui.mount({ ...HINT, surface: 'terminal' })
-  expect(await ui.find({ key: 'toggle' })).toBeDefined()
-  await ui.press({ key: 'toggle' })
+  ui = await $.ui.mount({ ...LINE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: '📌 Pins (1)' })).toBeDefined()
   await ui.unmount()
+  expect(await run()).toBe('Pin board opened.')
 })
 
 // The test kit cannot answer session.load (its { id } is the engine's alone),
