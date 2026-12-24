@@ -28,19 +28,11 @@ const PANE = {
   },
 } as const
 
-const BAND = {
+const HINT = {
   plugin: 'pin-board',
-  component: 'AbovePrompt',
-  requestId: 'band',
-  props: {
-    hasSurvey: false,
-    isCollapsed: false,
-    isWorking: false,
-    maxRows: 20,
-    bodyColumns: 120,
-    scroll: { offset: 0, bodyRows: 20 },
-    view: {},
-  },
+  component: 'PromptHint',
+  requestId: 'hint',
+  props: { isDraft: false, isWorking: false, hint: '? for shortcuts' },
 } as const
 
 const B = {
@@ -173,12 +165,12 @@ test('chat moves only a named item', async ($, on) => {
 
 test('the button shows only when there are items', async ($, on) => {
   await start($, on)
-  let ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  let ui = await $.ui.mount({ ...HINT, surface: 'terminal' })
   expect(await ui.find({ key: 'toggle' })).toBeUndefined()
   await ui.unmount()
 
   await $.tool.run({ tool: PIN, items: [B] } as never)
-  ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  ui = await $.ui.mount({ ...HINT, surface: 'terminal' })
   expect(await ui.find({ key: 'toggle' })).toBeDefined()
   await ui.press({ key: 'toggle' })
   await ui.unmount()

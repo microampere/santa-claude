@@ -264,21 +264,24 @@ export const register: Register = on => {
     return { text: `Cleared: ${hit.title}` }
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+  on('ui.render', { component: 'PromptHint' }, async ($, e, next) => {
     const count = (await read($, board)).items.length
-    if (!count || e.props.hasSurvey) return next(e)
+    if (!count) return next(e)
     const { Box, Button } = $.ui.resolve(e)
     return (
-      <Box paddingX={1}>
-        <Button
-          key="toggle"
-          label={`📌 Pins (${count})`}
-          onPress={async () => {
-            const isShowing = (await $.ui.panes()).some(p => p.id === PANE && p.isPlaced)
-            if (isShowing) await $.ui.close({ id: PANE })
-            else await show($)
-          }}
-        />
+      <Box flexDirection="column">
+        <Box paddingX={2}>
+          <Button
+            key="toggle"
+            label={`📌 Pins (${count})`}
+            onPress={async () => {
+              const isShowing = (await $.ui.panes()).some(p => p.id === PANE && p.isPlaced)
+              if (isShowing) await $.ui.close({ id: PANE })
+              else await show($)
+            }}
+          />
+        </Box>
+        {await next(e)}
       </Box>
     )
   })
@@ -289,7 +292,7 @@ export const register: Register = on => {
     const expanded = await read($, open)
 
     const row = (i: Item) => (
-      <Box key={`item-${i.id}`} flexDirection="column">
+      <Box key={`item-${i.id}`} flexDirection="column" marginTop={1}>
         <Text bold>{`${i.id}. ${i.title}`}</Text>
         <Text dimColor>{i.summary}</Text>
         {expanded.includes(i.id) ? <Text>{i.text}</Text> : null}
@@ -326,14 +329,20 @@ export const register: Register = on => {
     const pinned = b.items.filter(i => !i.isNow)
 
     return (
-      <Box flexDirection="column" gap="sm">
+      <Box flexDirection="column">
         {now.length ? <Text bold color="suggestion">Now</Text> : null}
         {now.map(row)}
-        {pinned.length ? <Text bold color="suggestion">Pinned</Text> : null}
+        {pinned.length ? (
+          <Box key="pinned-head" marginTop={now.length ? 1 : 0}>
+            <Text bold color="suggestion">Pinned</Text>
+          </Box>
+        ) : null}
         {pinned.map(row)}
         {b.items.length === 0 ? <Text dimColor>Nothing pinned.</Text> : null}
         {b.undo ? (
-          <Button key="undo" label={`Undo: ${b.undo.title}`} onPress={async () => void (await restore($))} />
+          <Box key="undo-row" marginTop={1}>
+            <Button key="undo" label={`Undo: ${b.undo.title}`} onPress={async () => void (await restore($))} />
+          </Box>
         ) : null}
       </Box>
     )
