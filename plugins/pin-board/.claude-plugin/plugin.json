@@ -1,0 +1,6 @@
+{
+  "name": "pin-board",
+  "version": "0.1.0",
+  "description": "Pin topics from Claude's long answers to a side pane, then work through them one at a time.",
+  "types": "./types/index.d.ts"
+}

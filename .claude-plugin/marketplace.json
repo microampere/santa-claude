@@ -24,6 +24,11 @@
       "name": "status-band",
       "source": "./plugins/status-band",
       "description": "A colored state bar (IDLE / IN PROGRESS / COMPLETED / NEEDS INPUT) plus task and numbered decisions, fed by a one-line tag at the end of each reply."
+    },
+    {
+      "name": "pin-board",
+      "source": "./plugins/pin-board",
+      "description": "Pin topics from a long answer to a side pane, then work through them one at a time."
     }
   ]
 }
