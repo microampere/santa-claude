@@ -80,6 +80,20 @@ export function slice(answers: readonly string[], from: string, to: string): str
   return null
 }
 
+// Terminal styles and links take no columns.
+const ANSI = /\x1b\[[0-9;:]*m|\x1b\]8;[^\x07\x1b]*(\x07|\x1b\\)/g
+
+// Right-aligns the count on the first line. With no room it goes first, since
+// the end of a long line is cut off.
+export function withPins(text: string | null, count: number, columns: number): string {
+  const pins = `📌 Pins (${count})`
+  const [first = '', ...rest] = (text ?? '').split('\n')
+  // pins.length is its width (the emoji counts 2 in both); the margin covers the setting's padding.
+  const gap = columns - 4 - [...first.replace(ANSI, '')].length - pins.length
+  const line = gap >= 1 ? first + ' '.repeat(gap) + pins : first ? `${pins} | ${first}` : pins
+  return [line, ...rest].join('\n')
+}
+
 // Items a number or name refers to.
 export function matching(items: readonly Item[], name: string): Item[] {
   const wanted = name.trim().replace(/^#/, '').toLowerCase()
@@ -274,20 +288,13 @@ export const register: Register = on => {
     return { text: `Cleared: ${hit.title}` }
   })
 
-  // One row: the status line on the left, the pin count on the right. This site
-  // takes no Button, so /pins opens and closes the pane.
+  // The pin count shares the status line's row, so it goes into that line's text.
+  // This site takes no Button: /pins opens and closes the pane.
   on('ui.render', { component: 'StatusLine' }, async ($, e, next) => {
     const count = (await read($, board)).items.length
     if (!count) return next(e)
-    const { Box, Text } = $.ui.resolve(e)
-    return (
-      <Box flexDirection="row" width="100%">
-        <Box width="80%">{await next(e)}</Box>
-        <Box width="20%" justifyContent="flex-end">
-          <Text>{`📌 Pins (${count})`}</Text>
-        </Box>
-      </Box>
-    )
+    const text = withPins(e.props.text, count, e.props.columns)
+    return next({ ...e, props: { ...e.props, text } })
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {

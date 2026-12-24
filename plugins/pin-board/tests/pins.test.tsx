@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { matching, register, slice } from '../hooks/register'
+import { matching, register, slice, withPins } from '../hooks/register'
 
 const PIN = 'mcp__pin-board__pin'
 const MOVE = 'mcp__pin-board__move'
@@ -54,7 +54,7 @@ async function start($: Args[0], on: Args[1], session = { id: 's1' }, kept: Reco
   const sent: string[] = []
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
-    return <Text>engine</Text>
+    return <Text>{e.component === 'StatusLine' ? String(e.props.text) : 'engine'}</Text>
   })
   mock.store(on, kept)
   on('session.id', () => ({ value: session.id }))
@@ -167,13 +167,13 @@ test('the pin count shows only when there are items, and /pins answers', async (
   await start($, on)
   const run = async () => (await $.command.run({ command: 'pins', args: '' } as never)).text
   let ui = await $.ui.mount({ ...LINE, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: '📌 Pins (1)' })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /📌 Pins \(1\)/ })).toBeUndefined()
   await ui.unmount()
   expect(await run()).toBe('Nothing pinned.')
 
   await $.tool.run({ tool: PIN, items: [B] } as never)
   ui = await $.ui.mount({ ...LINE, surface: 'terminal' })
-  expect(await ui.find({ type: 'Text', text: '📌 Pins (1)' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /📌 Pins \(1\)/ })).toBeDefined()
   await ui.unmount()
   expect(await run()).toBe('Pin board opened.')
 })
@@ -245,4 +245,11 @@ test('a name matches whole words, and a repeated anchor is refused', () => {
   const answer = 'Issues: CSV export.\n\nCSV export drops a row.'
   expect(slice([answer], 'CSV export', 'a row.')).toBe(null)
   expect(slice([answer], 'CSV export drops', 'a row.')).toBe('CSV export drops a row.')
+})
+
+test('the pin count is right-aligned, or goes first when the line is full', () => {
+  const styled = '\x1b[1mabc\x1b[0m'
+  expect(withPins(styled, 1, 30)).toBe(styled + ' '.repeat(12) + '📌 Pins (1)')
+  expect(withPins('x'.repeat(40), 2, 30)).toBe('📌 Pins (2) | ' + 'x'.repeat(40))
+  expect(withPins(null, 1, 30)).toContain('📌 Pins (1)')
 })
