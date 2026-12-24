@@ -1,6 +1,8 @@
 {
   "name": "santa-claude",
-  "owner": { "name": "microampere" },
+  "owner": {
+    "name": "microampere"
+  },
   "description": "microampere's Claude Code plugins and mods.",
   "plugins": [
     {
@@ -17,6 +19,11 @@
       "name": "tldr",
       "source": "./plugins/tldr",
       "description": "TL;DR skill: /tldr summarizes the whole session. It costs no tokens until you run it."
+    },
+    {
+      "name": "status-band",
+      "source": "./plugins/status-band",
+      "description": "A colored state bar (IDLE / IN PROGRESS / COMPLETED / NEEDS INPUT) plus task and numbered decisions, fed by a one-line tag at the end of each reply."
     }
   ]
 }

@@ -1,0 +1,6 @@
+{
+  "name": "status-band",
+  "version": "0.1.0",
+  "description": "A colored state bar (IDLE / IN PROGRESS / COMPLETED / NEEDS INPUT) plus task and numbered decisions, fed by a one-line tag at the end of each reply.",
+  "types": "./types/index.d.ts"
+}
